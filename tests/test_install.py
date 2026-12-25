@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import mmap
 import os
 import sys
 import tempfile
@@ -14,6 +15,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'helper'))
+import bridge  # noqa: E402
 import connect  # noqa: E402
 import install  # noqa: E402
 
@@ -47,6 +49,25 @@ class Install(unittest.TestCase):
                 install.main()
             self.assertEqual(registry, {})
             self.assertEqual({one.name for one in Path(folder).iterdir()}, {'letters.json', 'bridge.json', 'certificate.pem', 'key.pem'})
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows locks files in use')
+    def test_the_addon_file_is_in_use(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, target = Path(folder, 'addon'), Path(folder, 'bridge.xpi')
+            source.mkdir()
+            (source / 'mail.js').write_text('one', encoding='utf-8')
+            install.package(source, target)
+            with open(target, 'rb') as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ):  # as Thunderbird does
+                install.package(source, target)  # nothing new, so nothing to write
+                (source / 'mail.js').write_text('two', encoding='utf-8')
+                with self.assertRaisesRegex(bridge.Problem, 'Close Thunderbird'):
+                    install.package(source, target)
+                with zipfile.ZipFile(target) as packed:
+                    self.assertEqual(packed.read('mail.js'), b'one')
+            install.package(source, target)
+            with zipfile.ZipFile(target) as packed:
+                self.assertEqual(packed.read('mail.js'), b'two')
+            self.assertEqual({one.name for one in Path(folder).iterdir()}, {'addon', 'bridge.xpi'})
 
     def test_finding_the_original(self):
         with tempfile.TemporaryDirectory() as folder:

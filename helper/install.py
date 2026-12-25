@@ -31,11 +31,23 @@ PROGRAM = ('bridge.py', 'certificate.py')
 
 
 def package(source, target):
-    """An add-on file is a zip of its folder."""
-    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as out:
-        for path in sorted(source.iterdir()):
-            if path.suffix in ('.json', '.js', '.html', '.svg'):
-                out.write(path, path.name)
+    """An add-on file is a zip of its folder. Thunderbird can be using the old one, so it is only replaced when something changed."""
+    wanted = {path.name: path.read_bytes() for path in sorted(source.iterdir()) if path.suffix in ('.json', '.js', '.html', '.svg')}
+    try:
+        with zipfile.ZipFile(target) as old:
+            if {name: old.read(name) for name in old.namelist()} == wanted:
+                return
+    except (OSError, zipfile.BadZipFile):
+        pass
+    new = target.with_suffix('.new')
+    with zipfile.ZipFile(new, 'w', zipfile.ZIP_DEFLATED) as out:
+        for name, content in wanted.items():
+            out.writestr(name, content)
+    try:
+        new.replace(target)
+    except OSError:
+        new.unlink()
+        raise bridge.Problem('The old add-on file is in use. Close Thunderbird, run this again, then open Thunderbird.') from None
 
 
 def write(folder):

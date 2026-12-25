@@ -105,6 +105,7 @@ class Provider:
 def preferences(provider, port):
     server, identity = 'mail.server.server1.', 'mail.identity.id1.'
     return {
+        'mail.biff.show_alert': False, 'mail.biff.play_sound': False, 'mail.biff.show_tray_icon': False,  # the made-up mail must not reach the person's screen
         'marionette.port': port, 'mail.accountmanager.accounts': 'account1,account2', 'mail.accountmanager.defaultaccount': 'account1', 'mail.accountmanager.localfoldersserver': 'server2',
         'mail.account.account1.server': 'server1', 'mail.account.account1.identities': 'id1', 'mail.account.account2.server': 'server2',
         server + 'type': 'pop3', server + 'hostname': '127.0.0.1', server + 'port': provider.pop, server + 'userName': 'person', server + 'name': 'Trial', server + 'socketType': 0,
