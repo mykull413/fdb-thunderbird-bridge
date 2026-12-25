@@ -108,17 +108,21 @@ def connect_original(saved, place, talk):
 
 
 def remove(registry):
+    folder = bridge.home()
+    try:
+        (folder / 'thunderbird-bridge.xpi').unlink(missing_ok=True)  # first, so that nothing is half removed when it is in use
+    except PermissionError:
+        raise bridge.Problem('Thunderbird is using the add-on file. Close Thunderbird, then run this again. Nothing was removed.') from None
     try:
         registry.DeleteKey(registry.HKEY_CURRENT_USER, ENTRY)
     except FileNotFoundError:
         pass
-    folder = bridge.home()
     for name in PROGRAM:
         (folder / 'program' / name).unlink(missing_ok=True)
     shutil.rmtree(folder / 'program' / '__pycache__', ignore_errors=True)
     if (folder / 'program').is_dir():
         (folder / 'program').rmdir()
-    for name in ('start.bat', NAME + '.json', 'thunderbird-bridge.xpi'):
+    for name in ('start.bat', NAME + '.json'):
         (folder / name).unlink(missing_ok=True)
     print('Removed. Two things are left for you:\n'
           '  * in Thunderbird, remove the add-on under Add-ons and Themes;\n'
@@ -135,10 +139,10 @@ def main():
     if sys.platform != 'win32':
         sys.exit('The installer works on Windows only for now.')
     import winreg
-    if options.remove:
-        return remove(winreg)
     talk = not options.quiet
     try:
+        if options.remove:
+            return remove(winreg)
         about = write(bridge.home())
         saved = prepare()
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, ENTRY) as entry:

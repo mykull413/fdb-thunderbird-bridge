@@ -70,6 +70,21 @@ class Install(unittest.TestCase):
                 self.assertEqual(packed.read('mail.js'), b'two')
             self.assertEqual({one.name for one in Path(folder).iterdir()}, {'addon', 'bridge.xpi'})
 
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows locks files in use')
+    def test_removing_while_the_addon_file_is_in_use(self):
+        registry = mock.Mock()
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, FDB_BRIDGE_HOME=folder), contextlib.redirect_stdout(io.StringIO()):
+            install.write(Path(folder))
+            before = sorted(Path(folder).rglob('*'))
+            with open(Path(folder, 'thunderbird-bridge.xpi'), 'rb') as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ):
+                with self.assertRaisesRegex(bridge.Problem, 'Close Thunderbird'):
+                    install.remove(registry)
+            registry.DeleteKey.assert_not_called()
+            self.assertEqual(sorted(Path(folder).rglob('*')), before, 'It stopped halfway')
+            install.remove(registry)
+            install.remove(registry)  # a second time does no harm
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
     def test_the_release_has_what_it_needs(self):
         with tempfile.TemporaryDirectory() as folder:
             with zipfile.ZipFile(make_release.make(Path(folder))) as packed:

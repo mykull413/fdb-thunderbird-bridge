@@ -42,8 +42,8 @@ To try it without writing to a real company, turn on practice mode (the envelope
 
 **Remove:**
 
-1. Run `install.bat --remove`.
-2. Remove the add-on in Thunderbird.
+1. Remove the add-on in Thunderbird, then close Thunderbird.
+2. Run `install.bat --remove` from the unzipped download.
 3. Run `setup --mail clear` in f-ck_data_brokers.
 
 ## Report a problem

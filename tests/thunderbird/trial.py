@@ -180,9 +180,10 @@ class Thunderbird:
               manager.loadFrameScript("data:application/javascript;charset=utf-8," + encodeURIComponent(args[0].replace("%s", JSON.stringify(name))), false); });''', inside)
 
     def point_at(self, about):
-        """Stand in for the registry entry the installer makes, for this Thunderbird only."""
+        """Stand in for the registry entry the installer makes, for this Thunderbird only. After its first look, Thunderbird
+        keeps the way it looks in _lookup, so both are replaced: a bridge installed on this computer must not be used."""
         self.run('''const { NativeManifests } = ChromeUtils.importESModule("resource://gre/modules/NativeManifests.sys.mjs");
-            NativeManifests._winLookup = async function (type, name, context) { const manifest = await this._tryPath(type, args[0], name, context, true); return manifest && { path: args[0], manifest }; };''', str(about))
+            NativeManifests._lookup = NativeManifests._winLookup = async function (type, name, context) { const manifest = await this._tryPath(type, args[0], name, context, true); return manifest && { path: args[0], manifest }; };''', str(about))
 
     def picture(self, path):
         data = self.run(self.PAGE + '''const map = await browser.browsingContext.currentWindowGlobal.drawSnapshot(new window.DOMRect(0, 0, 900, 1250), 1, "white", true);

@@ -82,4 +82,4 @@ Practice mode stays on until you turn it off on the bridge's page. While it is o
 python .original\fuck_data_brokers.py setup --mail clear
 ```
 
-Then delete the folder `.fdb_practice` in your home folder. To use the bridge with your real records, open a new window and run `install.bat` again. To stop using it, run `install.bat --remove` and remove the add-on in Thunderbird.
+Then delete the folder `.fdb_practice` in your home folder. To use the bridge with your real records, open a new window and run `install.bat` again. To stop using it, remove the add-on in Thunderbird, close Thunderbird, and run `install.bat --remove`.
