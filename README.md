@@ -4,6 +4,8 @@ Send deletion requests with [f-ck_data_brokers](https://github.com/gary23w/f-ck_
 
 fdb-thunderbird-bridge is a standalone local mail bridge and Thunderbird add-on that [f-ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers) can use to read and write from any email that is set up within Thunderbird.
 
+**IMPORTANT: Thunderbird must be running (at least in the background) for this add-on to work.**
+
 ## Install
 
 You need:
@@ -29,7 +31,9 @@ To try it without writing to a real company, turn on practice mode (the envelope
 ## Privacy
 
 - The bridge never asks for your email password.
+- It cannot move, delete or change your emails. It only reads mail and sends letters.
 - It runs on your own computer, and only programs on your computer can connect to it.
+- Programs need a password to use it. The installer makes a random one that works only on your computer.
 - It passes on only messages that could be about your letters. The rest stay in Thunderbird.
 
 ## Update or remove

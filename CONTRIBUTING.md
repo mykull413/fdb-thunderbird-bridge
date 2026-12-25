@@ -38,5 +38,6 @@ The daily check does not cover new versions of Thunderbird. Run the trial above 
 | `tests/compat/` | Tests against the unmodified f-ck_data_brokers |
 | `tests/thunderbird/` | The whole chain, with a real Thunderbird |
 | `tools/get_original.py` | Downloads f-ck_data_brokers for the tests |
+| `tools/make_release.py` | Makes the ZIP file for a release |
 | `tools/thunderbird-check/` | A test add-on: can Thunderbird and your provider do what the bridge needs? |
 | `docs/` | The design and the practice run |

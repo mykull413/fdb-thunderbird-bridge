@@ -14,10 +14,11 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'helper'))
+sys.path[:0] = [str(ROOT / 'helper'), str(ROOT / 'tools')]
 import bridge  # noqa: E402
 import connect  # noqa: E402
 import install  # noqa: E402
+import make_release  # noqa: E402
 
 
 class Install(unittest.TestCase):
@@ -68,6 +69,15 @@ class Install(unittest.TestCase):
             with zipfile.ZipFile(target) as packed:
                 self.assertEqual(packed.read('mail.js'), b'two')
             self.assertEqual({one.name for one in Path(folder).iterdir()}, {'addon', 'bridge.xpi'})
+
+    def test_the_release_has_what_it_needs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with zipfile.ZipFile(make_release.make(Path(folder))) as packed:
+                names = {name.split('/', 1)[1] for name in packed.namelist()}
+        for part in ('addon', 'helper'):
+            self.assertEqual({one for one in names if one.startswith(part)},
+                             {part + '/' + one.name for one in (ROOT / part).iterdir() if one.is_file() and one.name != 'README.md'})
+        self.assertFalse([one for one in names if one.startswith('tests')])
 
     def test_finding_the_original(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -2,7 +2,7 @@
 
 Try the bridge with your own account and no real broker. You play the broker, from a second email address of yours. Allow about 15 minutes.
 
-You need Windows, Python, Thunderbird 153 or later with your account in it, and a second address you can send from.
+You need Windows, Python, [Git](https://git-scm.com/), Thunderbird 153 or later with your account in it, and a second address you can send from.
 
 Type the commands in one PowerShell window, opened in this project's folder. These two give the practice its own records and its own bridge settings in f-ck_data_brokers. **The first counts only in that window**, so if you open a new one, type it again.
 
