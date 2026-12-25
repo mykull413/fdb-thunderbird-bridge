@@ -22,7 +22,7 @@ Marked **tested** where `tests/compat` shows the original program needs it or wo
 
 ## What the add-on must do
 
-Tried with [the check add-on](../tools/thunderbird-check/README.md) in Thunderbird 153.9, first against a stand-in mail server, then with a real Yahoo account over IMAP (2026-12-25). Every check passed with Yahoo: it kept the Message-ID, showed its sender checks, and sending took about 2 seconds. Other providers have not been tried.
+Tried with [the check add-on](../tools/thunderbird-check/README.md) in Thunderbird 153.9, first against a stand-in mail server, then with a real Yahoo account over IMAP (2026-12-25). Every check passed with Yahoo: it kept the Message-ID, showed its sender checks, and sending took about 2 seconds. The check add-on has not been run with other providers.
 
 - Send with `messages.sendMessage`, which works in the background from Thunderbird 153. It returns the Message-ID that was used. (**tried**)
 - Ask for the `messages.send` permission. Thunderbird accepts it only under `optional_permissions`, and shows its question only straight after a click, so setup needs a button for it. Thunderbird describes it to the person as sending email in bulk without visual feedback, and lists what was sent in the Activity Manager. (**tried**)
@@ -30,11 +30,12 @@ Tried with [the check add-on](../tools/thunderbird-check/README.md) in Thunderbi
 - Talk to the helper through native messaging (`runtime.connectNative`). (**tried**)
 - Stay loaded while Thunderbird is open. That is why the add-on uses Manifest V2, whose background page is not put to sleep.
 
-## Practice runs with real accounts
+## Runs with real accounts
 
 | Date | Provider | Thunderbird | Result |
 | --- | --- | --- | --- |
 | 2026-12-25 | Yahoo (IMAP) | 153.9 | A letter went to a second address, and its reply was read and recorded as done |
+| 2026-12-25 | Gmail | 153.9 | Five requests went to real brokers, once each. Three brokers answered within a minute, with four messages, and the bridge linked each one to its letter by Message-ID |
 
 ## Known limits
 
@@ -46,6 +47,6 @@ Tried with [the check add-on](../tools/thunderbird-check/README.md) in Thunderbi
 
 ## Still open
 
-- Whether providers other than Yahoo keep the Message-ID Thunderbird gives a letter. One that replaces it needs another way to match replies.
+- Whether providers other than Yahoo and Gmail keep the Message-ID Thunderbird gives a letter. One that replaces it needs another way to match replies.
 - Whether to offer the add-on on addons.thunderbird.net, which would also bring updates.
 - macOS and Linux.
