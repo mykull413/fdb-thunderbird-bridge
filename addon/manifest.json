@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Thunderbird Bridge for f-ck_data_brokers",
   "description": "Lets f-ck_data_brokers send letters and read replies through Thunderbird, without an app password. Unofficial.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "applications": {
     "gecko": {
       "id": "bridge@thunderbird-bridge.invalid",

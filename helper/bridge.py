@@ -32,7 +32,7 @@ from pathlib import Path
 
 import certificate
 
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 USER = 'thunderbird-bridge'
 FIRST_PORT = int(os.environ.get('FDB_BRIDGE_FIRST_PORT', 28025))
 PORTS = range(FIRST_PORT, FIRST_PORT + 100, 10)  # tried in order at first start, then kept: the original program saves them

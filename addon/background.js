@@ -6,8 +6,8 @@ const SEND = { permissions: ["messages.send"] };
 let port, helper = null, problem = "", wait = 2000, skipped = 0;
 
 async function choices() {
-  // Practice mode is on until the person turns it off.
-  return { account: "", practice: true, extra: [], ...(await messenger.storage.local.get(["account", "practice", "extra"])) };
+  // Practice mode is for trying the bridge out. It is off until the person turns it on.
+  return { account: "", practice: false, extra: [], ...(await messenger.storage.local.get(["account", "practice", "extra"])) };
 }
 
 /** Everything the page shows and the helper needs. Read afresh each time: accounts and permissions can change. */

@@ -18,19 +18,13 @@ Then:
 1. Download the ZIP file from the [latest release](https://github.com/mykull413/fdb-thunderbird-bridge/releases/latest), and unzip it.
 2. Double-click **`install.bat`** and follow the questions.
 3. In Thunderbird, open **Add-ons and Themes** and drag in `thunderbird-bridge.xpi`. The installer opens its folder for you.
-4. On the page that opens, choose your account and press **Allow sending**.
+4. On the page that opens in Thunderbird (**Data broker bridge**), choose your account and press **Allow sending**.
 
 ## Use
 
 Keep Thunderbird open and use f-ck_data_brokers as usual, for example `send` and `inbox`.
 
-**Practice mode is on at first**, so letters to brokers are held back. When you are ready, click the envelope button in Thunderbird and turn it off.
-
-Before you do:
-
-- Each letter gives that company your name, email address and location. It cannot be taken back.
-- Start with a few companies, using `letters --match "Company name"`, and read the letters first.
-- `auto --send` writes to 20 more companies each time.
+To try it without writing to a real company, turn on practice mode (the envelope button in Thunderbird) and follow [the practice run](docs/practice-run.md).
 
 ## Privacy
 

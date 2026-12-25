@@ -252,6 +252,9 @@ def trial(folder, picture):
         bird.page('const list = document.getElementById("account"); list.selectedIndex = 1; list.dispatchEvent(new content.Event("change"))')
         until(status, 'Allow sending')
         bird.page('document.getElementById("permission").click()')
+        until(status, 'real brokers')
+        passed('practice mode is off for a new person')
+        bird.page('document.getElementById("practice").click()')
         until(status, 'practice mode')
         if picture:
             bird.picture(picture)

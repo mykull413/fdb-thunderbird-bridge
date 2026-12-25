@@ -35,8 +35,8 @@ Then drag `thunderbird-bridge.xpi` onto Thunderbird's **Add-ons and Themes** pag
 It opens by itself. Later, use the envelope button in Thunderbird.
 
 1. Choose your account.
-2. Press **Allow sending** and accept.
-3. **Leave practice mode on**, and type your second address in the box under it. Click somewhere else to save it.
+2. **Turn practice mode on**, and type your second address in the box under it. Click somewhere else to save it.
+3. Press **Allow sending** and accept.
 
 The top should say "Ready, in practice mode".
 
@@ -75,6 +75,8 @@ python .original\fuck_data_brokers.py inbox
 It should say "They say it is done."
 
 ## Cleaning up
+
+Practice mode stays on until you turn it off on the bridge's page. While it is on, real companies get nothing.
 
 ```powershell
 python .original\fuck_data_brokers.py setup --mail clear
