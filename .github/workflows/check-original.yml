@@ -1,0 +1,87 @@
+name: Check the original's latest code
+
+# Once a day: does the bridge still work with the newest code of the original program?
+# Yes: UPSTREAM moves to that commit. No: UPSTREAM stays where it is and an issue is opened.
+# The job that runs the original's code has read access only. The jobs that can write never run it.
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: check-original
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.find.outputs.commit }}
+    steps:
+      - id: find
+        run: |
+          commit=$(git ls-remote https://github.com/gary23w/f-ck_data_brokers.git refs/heads/main | cut -f1)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: find
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python tools/get_original.py ${{ needs.find.outputs.commit }}
+      - run: python -m unittest discover -s tests/compat -v
+
+  record:
+    needs: [find, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - env:
+          COMMIT: ${{ needs.find.outputs.commit }}
+        run: |
+          echo "$COMMIT" > UPSTREAM
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Works with the original at ${COMMIT:0:12}"
+          git push
+
+  report:
+    needs: [find, test]
+    if: failure() && needs.test.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.find.outputs.commit }}
+          TITLE: The original's latest code does not pass our tests
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --limit 200 --json title --jq '[.[] | select(.title == env.TITLE)] | length')
+          [ "$open" = 0 ] || exit 0
+          gh issue create --title "$TITLE" --body "First seen at commit $COMMIT of the original. What failed: $RUN
+
+          UPSTREAM still names the last commit that passed."

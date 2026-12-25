@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Thunderbird Bridge check",
+  "description": "Checks whether Thunderbird can do what the bridge needs. Sends one test message, to yourself, only when you press the button.",
+  "version": "0.1.0",
+  "browser_specific_settings": {
+    "gecko": { "id": "check@thunderbird-bridge.invalid", "strict_min_version": "153.0" }
+  },
+  "permissions": ["accountsRead", "messagesRead"],
+  "optional_permissions": ["messages.send"],
+  "background": { "scripts": ["background.js"] },
+  "action": { "default_title": "Bridge check" }
+}

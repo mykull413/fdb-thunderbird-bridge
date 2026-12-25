@@ -1,0 +1,12 @@
+.original/
+__pycache__/
+*.pyc
+*.xpi
+# Mail, keys and records never belong here
+*.eml
+*.pem
+*.key
+mail.json
+state.json
+state.bak
+.fuck_data_brokers/

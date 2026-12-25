@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Bridge check</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  button, select { font: inherit; padding: .35rem .7rem; }
+  pre { white-space: pre-wrap; border: 1px solid; border-radius: 6px; padding: 1rem; min-height: 6rem; }
+</style>
+<h1>Bridge check</h1>
+<p>This checks whether Thunderbird can do what the bridge needs. The report below holds only yes, no, counts and times: no addresses, subjects or message text. Nothing leaves this computer except the one test message in step 2.</p>
+<p><label>Account: <select id="account"></select></label></p>
+<h2>Step 1: reading</h2>
+<p>Looks at the headers of up to five recent inbox messages. Sends nothing and changes nothing.</p>
+<p><button id="read" disabled>Check reading</button></p>
+<h2>Step 2: sending</h2>
+<p>Sends <strong>one</strong> short test message from <strong id="from">this account</strong> to the same address, then waits up to two minutes for it to arrive. If it is slow, press Get Messages in Thunderbird. You can delete the message afterwards.</p>
+<p>Thunderbird asks first whether this add-on may send email. If you say no, nothing is sent.</p>
+<p><button id="send" disabled>Send one test message to myself</button></p>
+<h2>Report</h2>
+<pre id="report" aria-live="polite"></pre>
+<p><button id="copy">Copy report</button></p>
+<script src="check.js"></script>
+</html>

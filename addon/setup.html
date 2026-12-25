@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Data broker bridge</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  button, select, input[type=text] { font: inherit; padding: .35rem .7rem; }
+  input[type=text] { width: 100%; box-sizing: border-box; }
+  section { border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: .5rem 0 1rem; }
+  #status { padding: .75rem 1rem; border: 1px solid; border-radius: 6px; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .35rem .75rem .35rem 0; vertical-align: top; }
+  code { overflow-wrap: anywhere; }
+</style>
+<h1>Data broker bridge</h1>
+<p>Lets f-ck_data_brokers send letters and read replies through Thunderbird. Thunderbird must be open while it does. This is an unofficial prototype.</p>
+<p id="status" role="status">Starting...</p>
+
+<section>
+  <h2>1. Account</h2>
+  <p><label>Send from and read replies in: <select id="account"></select></label></p>
+  <p>Choose the address you gave f-ck_data_brokers.</p>
+</section>
+
+<section>
+  <h2>2. Permission to send</h2>
+  <p>Thunderbird will describe this as sending email in bulk without visual feedback. That is its text for every add-on that sends in the background. The bridge sends only what f-ck_data_brokers hands it, and each letter is in your Sent folder.</p>
+  <p><button id="permission">Allow sending</button> <span id="permitted"></span></p>
+</section>
+
+<section>
+  <h2>3. Practice mode</h2>
+  <p><label><input type="checkbox" id="practice"> Write only to my own address and the ones below</label></p>
+  <p><label>Other practice addresses of yours, separated by commas<input type="text" id="extra" autocomplete="off" spellcheck="false"></label></p>
+  <p>While this is on, letters to anyone else are held back and stay waiting in f-ck_data_brokers. Turn it off when you want real brokers to get real letters.</p>
+</section>
+
+<section>
+  <h2>4. Connect f-ck_data_brokers</h2>
+  <p>Run its <code>setup --mail smtp</code> and give these answers. Add <code>--remember</code> if it should keep the password.</p>
+  <table id="answers"></table>
+  <p>The password was made up for the bridge and works only on this computer. It is not your email password.</p>
+</section>
+<script src="setup.js"></script>
+</html>
