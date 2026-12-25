@@ -4,25 +4,35 @@ Try the bridge with your own account and no real broker. You play the broker, fr
 
 You need Windows, Python, Thunderbird 153 or later with your account in it, and a second address you can send from.
 
-Type the commands in one PowerShell window, opened in this project's folder. The first line gives the practice its own records, apart from any real ones. **It counts only in that window**, so if you open a new one, type it again.
+Type the commands in one PowerShell window, opened in this project's folder. These two give the practice its own records and its own bridge settings in f-ck_data_brokers. **The first counts only in that window**, so if you open a new one, type it again.
 
 ```powershell
 $env:FDB_HOME = "$HOME\.fdb_practice"
 ```
 
-## 1. Install
-
 ```powershell
-python helper\install.py
+python tools\get_original.py
 ```
 
-This writes two files into `.fdb_thunderbird_bridge` in your home folder and one entry in your own part of the Windows registry. `python helper\install.py --remove` undoes it.
+## 1. Set up f-ck_data_brokers
 
-In Thunderbird: **Tools > Developer Tools > Debug Add-ons > Load Temporary Add-on**, then pick `addon\manifest.json`. The bridge's page opens. The add-on is gone after Thunderbird restarts; load it again to go on.
+```powershell
+python .original\fuck_data_brokers.py setup
+```
 
-## 2. Set up the bridge
+Use the address of the account you have in Thunderbird. The name can be made up.
 
-On its page:
+## 2. Install the bridge
+
+```powershell
+.\install.bat --original .original
+```
+
+Then drag `thunderbird-bridge.xpi` onto Thunderbird's **Add-ons and Themes** page, as the installer says.
+
+## 3. Set up the bridge's page
+
+It opens by itself. Later, use the envelope button in Thunderbird.
 
 1. Choose your account.
 2. Press **Allow sending** and accept.
@@ -30,31 +40,7 @@ On its page:
 
 The top should say "Ready, in practice mode".
 
-## 3. Set up f-ck_data_brokers
-
-```powershell
-python tools\get_original.py
-```
-
-```powershell
-python .original\fuck_data_brokers.py setup
-```
-
-Use the address of the account you chose. The name can be made up.
-
-```powershell
-python .original\fuck_data_brokers.py setup --mail smtp
-```
-
-Copy each answer from section 4 of the bridge's page.
-
 ## 4. Send a letter
-
-Give the program the bridge's password, for this window only:
-
-```powershell
-$env:FDB_SMTP_PASS = (Get-Content "$HOME\.fdb_thunderbird_bridge\bridge.json" -Raw | ConvertFrom-Json).password
-```
 
 Put your second address in place of `second@example.com`:
 
@@ -72,7 +58,7 @@ python .original\fuck_data_brokers.py send
 
 The letter should arrive at your second address.
 
-If it asks for an "app password", it means the bridge's made-up password, not one from your email provider. The first line of this step fills it in for that window, so the question should not appear.
+If it asks for an "app password", it was not connected in step 2. Run that step again.
 
 ## 5. Answer it
 
@@ -90,4 +76,8 @@ It should say "They say it is done."
 
 ## Cleaning up
 
-Remove the add-on on the Debug Add-ons page, run `python helper\install.py --remove`, and delete the folder `.fdb_practice` in your home folder.
+```powershell
+python .original\fuck_data_brokers.py setup --mail clear
+```
+
+Then delete the folder `.fdb_practice` in your home folder. To use the bridge with your real records, open a new window and run `install.bat` again. To stop using it, run `install.bat --remove` and remove the add-on in Thunderbird.

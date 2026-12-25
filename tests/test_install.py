@@ -8,11 +8,13 @@ import sys
 import tempfile
 import types
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'helper'))
+import connect  # noqa: E402
 import install  # noqa: E402
 
 
@@ -24,12 +26,19 @@ class Install(unittest.TestCase):
             SetValueEx=lambda key, name, _, kind, value: registry.update({key: value}), DeleteKey=lambda root, path: registry.pop((root, path)))
         with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, winreg=pretend), mock.patch.object(sys, 'platform', 'win32'), \
                 mock.patch.dict(os.environ, FDB_BRIDGE_HOME=folder), contextlib.redirect_stdout(io.StringIO()):
-            with mock.patch.object(sys, 'argv', ['install.py']):
+            with mock.patch.object(sys, 'argv', ['install.py', '--quiet']):
                 install.main()
             (key, path), = registry.items()
             self.assertEqual(key, ('user', 'Software\\Mozilla\\NativeMessagingHosts\\fdb_thunderbird_bridge'))
             about = json.loads(Path(path).read_text(encoding='utf-8'))
-            self.assertIn('bridge.py', Path(about['path']).read_text(encoding='utf-8'))
+            self.assertIn(str(Path(folder, 'program', 'bridge.py')), Path(about['path']).read_text(encoding='utf-8'))
+            with zipfile.ZipFile(Path(folder, 'thunderbird-bridge.xpi')) as packed:
+                wanted = {one.name for one in (ROOT / 'addon').iterdir() if one.name != 'README.md'}
+                self.assertEqual(set(packed.namelist()), wanted)
+            before = Path(folder, 'bridge.json').read_text(encoding='utf-8')
+            with mock.patch.object(sys, 'argv', ['install.py', '--quiet']):
+                install.main()
+            self.assertEqual(Path(folder, 'bridge.json').read_text(encoding='utf-8'), before, 'An update changed the ports or password')
             addon = json.loads((ROOT / 'addon' / 'manifest.json').read_text(encoding='utf-8'))
             self.assertEqual(about['allowed_extensions'], [addon['applications']['gecko']['id']])
             letters = Path(folder, 'letters.json')
@@ -37,7 +46,21 @@ class Install(unittest.TestCase):
             with mock.patch.object(sys, 'argv', ['install.py', '--remove']):
                 install.main()
             self.assertEqual(registry, {})
-            self.assertEqual([one.name for one in Path(folder).iterdir()], ['letters.json'])
+            self.assertEqual({one.name for one in Path(folder).iterdir()}, {'letters.json', 'bridge.json', 'certificate.pem', 'key.pem'})
+
+    def test_finding_the_original(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(connect.find(folder))
+            script = Path(folder, 'fuck_data_brokers.py')
+            script.write_text('', encoding='utf-8')
+            for typed in (folder, '"%s"' % folder, str(script)):  # dragging a folder into a window adds quotes
+                self.assertEqual(Path(connect.find(typed)[1]).name, script.name)
+
+    def test_never_types_into_a_first_setup(self):
+        with mock.patch.object(connect, 'find', return_value=['x']), mock.patch.object(connect, 'knows_the_person', return_value=False), \
+                mock.patch.object(connect, 'connect') as typed, contextlib.redirect_stdout(io.StringIO()):
+            self.assertFalse(install.connect_original({}, 'x', False))
+        typed.assert_not_called()
 
 
 if __name__ == '__main__':

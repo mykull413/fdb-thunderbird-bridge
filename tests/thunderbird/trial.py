@@ -24,9 +24,11 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tests' / 'compat'), str(ROOT / 'helper')]
+import connect  # noqa: E402
 import install  # noqa: E402
 import test_original as original  # noqa: E402
 
@@ -125,7 +127,7 @@ class Thunderbird:
         with socket.create_server(('127.0.0.1', 0)) as spare:
             port = spare.getsockname()[1]
         profile = folder / 'profile'
-        profile.mkdir()
+        profile.mkdir(exist_ok=True)
         (profile / 'user.js').write_text(''.join('user_pref(%s, %s);\n' % (json.dumps(k), json.dumps(v)) for k, v in preferences(provider, port).items()), encoding='utf-8')
         self.process = subprocess.Popen([program, '--marionette', '--remote-allow-system-access', '--headless', '--no-remote', '--profile', str(profile)],
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, FDB_BRIDGE_HOME=str(folder / 'bridge')))
@@ -176,6 +178,11 @@ class Thunderbird:
             return new Promise(done => { manager.addMessageListener(name, message => done(message.data));
               manager.loadFrameScript("data:application/javascript;charset=utf-8," + encodeURIComponent(args[0].replace("%s", JSON.stringify(name))), false); });''', inside)
 
+    def point_at(self, about):
+        """Stand in for the registry entry the installer makes, for this Thunderbird only."""
+        self.run('''const { NativeManifests } = ChromeUtils.importESModule("resource://gre/modules/NativeManifests.sys.mjs");
+            NativeManifests._winLookup = async function (type, name, context) { const manifest = await this._tryPath(type, args[0], name, context, true); return manifest && { path: args[0], manifest }; };''', str(about))
+
     def picture(self, path):
         data = self.run(self.PAGE + '''const map = await browser.browsingContext.currentWindowGlobal.drawSnapshot(new window.DOMRect(0, 0, 900, 1250), 1, "white", true);
             const canvas = window.document.createElementNS("http://www.w3.org/1999/xhtml", "canvas"); canvas.width = map.width; canvas.height = map.height;
@@ -188,6 +195,11 @@ class Thunderbird:
             const inbox = server.rootFolder.getFolderWithFlags(Ci.nsMsgFolderFlags.Inbox); server.getNewMessages(server.rootFolder, null, null);
             for (let n = 0; n < 60 && inbox.getTotalMessages(false) < args[0]; n++) { await new Promise(done => window.setTimeout(done, 100)); }
             if (inbox.getTotalMessages(false) < args[0]) { throw new Error("The mail did not arrive"); }''', expect)
+
+    def quit(self):
+        """Close as a person would, so that Thunderbird saves what it knows."""
+        self.command('Marionette:Quit', flags=['eForceQuit'])
+        self.process.wait(30)
 
     def close(self):
         subprocess.run(['taskkill', '/PID', str(self.process.pid), '/T', '/F'], capture_output=True)
@@ -207,26 +219,33 @@ def passed(text):
 
 
 def trial(folder, picture):
-    provider, bird = Provider(), None
+    provider, bird, person = Provider(), None, None
     try:
         bird = Thunderbird(folder, provider)
         bird.run('''const login = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(Ci.nsILoginInfo);
             login.init("mailbox://127.0.0.1", null, "mailbox://127.0.0.1", "person", "any", "", ""); await Services.logins.addLoginAsync(login);''')
-        # The registry entry the installer makes is replaced, for this Thunderbird only, by the same answer given here.
+        assert install.bridge.home() == folder / 'bridge'
         about = install.write(folder / 'bridge')
-        bird.run('''const { NativeManifests } = ChromeUtils.importESModule("resource://gre/modules/NativeManifests.sys.mjs");
-            NativeManifests._winLookup = async function (type, name, context) { const manifest = await this._tryPath(type, args[0], name, context, true); return manifest && { path: args[0], manifest }; };''', str(about))
+        saved = install.prepare()
+        bird.point_at(about)
         bird.get_mail(2)
-        bird.command('Addon:Install', path=str(ROOT / 'addon'), temporary=True)
+        bird.command('Addon:Install', path=str(folder / 'bridge' / 'thunderbird-bridge.xpi'), temporary=False)
         status = lambda: bird.page('return document.getElementById("status").textContent') if bird.run(bird.PAGE + 'return Boolean(browser)') else ''
         until(status, 'Choose an account')
         passed('Thunderbird started the helper')
 
-        saved = json.loads((folder / 'bridge' / 'bridge.json').read_text(encoding='utf-8'))
         bridge = type('Settings', (), {'smtp_port': saved['smtp'], 'imap_port': saved['imap'], 'password': saved['password'], 'user': 'thunderbird-bridge',
                                        'certificate': str(folder / 'bridge' / 'certificate.pem')})
         person = original.Person(bridge, ME)
-        assert 'not set up yet' in person.run('send') and not provider.sent
+        # From here on the program knows only what the installer told it: no settings and no password in the environment.
+        for name in [name for name in person.env if name.startswith(('FDB_SMTP_', 'FDB_IMAP_', 'FDB_MAIL_'))]:
+            del person.env[name]
+        with mock.patch.dict(os.environ, FDB_HOME=person.env['FDB_HOME']):
+            program = connect.find(str(original.ORIGINAL))
+            assert connect.knows_the_person(program)
+            connect.connect(program, saved)
+        said = person.run('send')
+        assert 'not set up yet' in said and not provider.sent, said
         passed('nothing is sent before setup')
 
         bird.page('const list = document.getElementById("account"); list.selectedIndex = 1; list.dispatchEvent(new content.Event("change"))')
@@ -284,15 +303,33 @@ def trial(folder, picture):
         assert len(provider.sent) == 2, 'The letter went out twice'
         assert json.loads(record.read_text(encoding='utf-8'))[-1]['thunderbird_id']
         passed('a letter whose fate was unknown was found in Sent, not sent again')
+
+        bird.quit()
+        assert 'refused' in (said := person.run('inbox')).lower() or 'did not work' in said.lower(), said
+        passed('with Thunderbird closed, the program says so')
+        bird = Thunderbird(folder, provider)
+        bird.point_at(about)
+        found = bird.run('''const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+            const one = await AddonManager.getAddonByID(args[0]); if (!one?.isActive) { return ""; } await one.disable(); await one.enable();
+            Services.wm.getMostRecentWindow("mail:3pane").document.getElementById("tabmail").openTab("contentTab", { url: WebExtensionPolicy.getByID(args[0]).getURL("setup.html"), linkHandler: "single-page",
+              userContextId: 0, initialBrowsingContextGroupId: WebExtensionPolicy.getByID(args[0]).browsingContextGroupId, triggeringPrincipal: WebExtensionPolicy.getByID(args[0]).extension.principal });
+            return "yes";''', install.ADDON)
+        assert found, 'The add-on is gone after a restart'
+        passed('the add-on is still there after Thunderbird restarts')
+        until(status, 'real brokers')
+        passed('its account, permission and choices are too')
     finally:
         if bird:
             bird.close()
+        if person:
+            person.run('setup', '--mail', 'clear')  # takes the trial's password out of the Windows password manager
 
 
 def main():
     with tempfile.TemporaryDirectory(prefix='bridge-trial-', ignore_cleanup_errors=True) as folder:
         original.FOLDER = tempfile.TemporaryDirectory(prefix='bridge-trial-person-', ignore_cleanup_errors=True)
-        with original.FOLDER:
+        # The installer's code runs in this process: it must see the throwaway folder too, never the person's own bridge.
+        with original.FOLDER, mock.patch.dict(os.environ, FDB_BRIDGE_HOME=str(Path(folder) / 'bridge')):
             trial(Path(folder), sys.argv[1] if len(sys.argv) > 1 else '')
     print('The whole chain works.')
 

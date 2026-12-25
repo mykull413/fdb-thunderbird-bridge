@@ -47,5 +47,5 @@ Tried with [the check add-on](../tools/thunderbird-check/README.md) in Thunderbi
 ## Still open
 
 - Whether providers other than Yahoo keep the Message-ID Thunderbird gives a letter. One that replaces it needs another way to match replies.
-- How people will install it without the Debug Add-ons page.
+- Whether to offer the add-on on addons.thunderbird.net, which would also bring updates.
 - macOS and Linux.

@@ -37,10 +37,14 @@
 </section>
 
 <section>
-  <h2>4. Connect f-ck_data_brokers</h2>
-  <p>Run its <code>setup --mail smtp</code> and give these answers. Add <code>--remember</code> if it should keep the password.</p>
-  <table id="answers"></table>
-  <p>The password was made up for the bridge and works only on this computer. It is not your email password.</p>
+  <h2>4. f-ck_data_brokers</h2>
+  <p>The installer connects it for you. If you skipped that, run <code>install.bat</code> again.</p>
+  <details>
+    <summary>Or connect it by hand</summary>
+    <p>Run its <code>setup --mail smtp --remember</code> and give these answers. When it asks for an "app password", it means the one here.</p>
+    <table id="answers"></table>
+    <p>The password was made up for the bridge and works only on this computer. It is not your email password.</p>
+  </details>
 </section>
 <script src="setup.js"></script>
 </html>

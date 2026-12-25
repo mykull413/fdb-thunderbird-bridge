@@ -26,6 +26,18 @@ The original program can already use a mail server on your own computer. The hel
 
 More in [docs/design.md](docs/design.md).
 
+## Install
+
+You need Windows, [Python](https://www.python.org/downloads/) 3.8 or later, Thunderbird 153 or later with your account in it, and [f-ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers). Run the `setup` of f-ck_data_brokers first, with the address of that account.
+
+1. Download this project and double-click **`install.bat`**. It asks where f-ck_data_brokers is and connects it. Administrator rights are not needed.
+2. In Thunderbird, open **Add-ons and Themes** and drag the file `thunderbird-bridge.xpi` onto the page. The installer opens the folder it is in.
+3. On the page that opens, choose your account and press **Allow sending**.
+
+Then use f-ck_data_brokers as usual: `send`, `inbox`, `auto --send --inbox`. It will not ask for a password. Practice mode is on until you turn it off on the bridge's page (the envelope button in Thunderbird).
+
+To update, do steps 1 and 2 again and restart Thunderbird. To remove it, run `install.bat --remove`.
+
 ## Which version of the original works?
 
 [UPSTREAM](UPSTREAM) names the last commit of the original program that passed our tests. Once this project is on GitHub, a daily check tries the original's newest code: if it passes, that file moves forward; if not, it stays put and an issue is opened.
@@ -49,6 +61,7 @@ On Windows, `python tests/thunderbird/trial.py` tests the whole chain with a sec
 
 | Folder | What is in it |
 | --- | --- |
+| `install.bat` | Installs, updates or removes the bridge |
 | `addon/` | The Thunderbird add-on |
 | `helper/` | The local mail server, and its installer |
 | `tests/compat/` | Tests against the unmodified original program |
